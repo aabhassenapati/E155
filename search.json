@@ -1,45 +1,10 @@
 [
   {
-    "objectID": "blog.html",
-    "href": "blog.html",
-    "title": "E155 Blog",
+    "objectID": "posts/initial-reflections.html",
+    "href": "posts/initial-reflections.html",
+    "title": "Initial Reflections",
     "section": "",
-    "text": "Initial Reflections\n\n\nHere I document my first, thoughts, goals, and some initial reflections about E155 course I am taking this semester\n\n\n\n\n\nAug 29, 2025\n\n\nAabhas Senapati\n\n\n\n\n\nNo matching items"
-  },
-  {
-    "objectID": "labs.html#lab-2-multiplexed-7-segment-display",
-    "href": "labs.html#lab-2-multiplexed-7-segment-display",
-    "title": "E155 Lab Reports",
-    "section": "Lab 2: Multiplexed 7-Segment Display",
-    "text": "Lab 2: Multiplexed 7-Segment Display"
-  },
-  {
-    "objectID": "labs.html#lab-3-keypad-scanner",
-    "href": "labs.html#lab-3-keypad-scanner",
-    "title": "E155 Lab Reports",
-    "section": "Lab 3: Keypad Scanner",
-    "text": "Lab 3: Keypad Scanner"
-  },
-  {
-    "objectID": "labs.html#lab-4-digital-audio",
-    "href": "labs.html#lab-4-digital-audio",
-    "title": "E155 Lab Reports",
-    "section": "Lab 4: Digital Audio",
-    "text": "Lab 4: Digital Audio"
-  },
-  {
-    "objectID": "labs.html#lab-5-interrupts",
-    "href": "labs.html#lab-5-interrupts",
-    "title": "E155 Lab Reports",
-    "section": "Lab 5: Interrupts",
-    "text": "Lab 5: Interrupts"
-  },
-  {
-    "objectID": "labs.html#lab-6-the-internet-of-things-and-serial-peripheral-interface",
-    "href": "labs.html#lab-6-the-internet-of-things-and-serial-peripheral-interface",
-    "title": "E155 Lab Reports",
-    "section": "Lab 6: The Internet of Things and Serial Peripheral Interface",
-    "text": "Lab 6: The Internet of Things and Serial Peripheral Interface"
+    "text": "MicroPs is a class that I had been looking forward to since almost a year ago when I took E85, especially because I have been very passionate about building hardware and electornics projects with IoT. While I have worked with embedded systems before, I don’t think I before coming to Mudd, I got the actual understanding of how the libraries or even the actual microprocessors worked, I just knew how to use them to do what I need to do, without acutally understanding their actual mechanism. I feel like one of my goals from this course, is to be able to get that in-depth understanding of the working of microcontroller, especially after having taken E85, and also build fun projects, that involves application of my skills. I am looking forward to also take-up a project that will involve my understanding of microprocessors, and apply it to do a project which is intersectional, and can be possibly used in ecological sensing. I am also not taking a lot of classes this semester, so that I can focus on quality over quantity, and get good grasp over what I learn and also enjoy this process. Looking forward to what this course and semester entails."
   },
   {
     "objectID": "labs/lab4/lab4.html",
@@ -91,6 +56,55 @@
     "text": "AI Prototype\nUpon entering the given prompt the initial AI generated a response that suggested using TIM 2, but also suggested that other Timers like 15, and 16 could also be used, and then gave me a rough draft plan for how to approach for TIM2, upon providing the reference manual it was able to even better analyze and provide more detailed information what registers need to be enabled. But there are other things that it doesn’t consider like every gpio might not be avialable to us in our pinout etc, so while AI would be great tool to scan and search through reference manual, it would be usable much better when being dealt with by someone who knows what their hardware is, and things that AI could not consider. Seems like this would definitely accelerate the process of going through a reference manual and datasheet, while it might miss some specifics, which might require human in the loop.\n\n\n\n\nFig. 23: Response by Claude AI before and after providing the reference manual"
   },
   {
+    "objectID": "labs/lab3/lab3.html",
+    "href": "labs/lab3/lab3.html",
+    "title": "Lab 3: Keypad Scanner",
+    "section": "",
+    "text": "I this lab I try to design a system that can read inputs from a 4*4 keypad through debouncing the inputs, and display the entered digits with time multiplexing on a dual seven segment display displaying inputs."
+  },
+  {
+    "objectID": "labs/lab3/lab3.html#introduction",
+    "href": "labs/lab3/lab3.html#introduction",
+    "title": "Lab 3: Keypad Scanner",
+    "section": "",
+    "text": "I this lab I try to design a system that can read inputs from a 4*4 keypad through debouncing the inputs, and display the entered digits with time multiplexing on a dual seven segment display displaying inputs."
+  },
+  {
+    "objectID": "labs/lab3/lab3.html#design-and-testing-methodology",
+    "href": "labs/lab3/lab3.html#design-and-testing-methodology",
+    "title": "Lab 3: Keypad Scanner",
+    "section": "Design and Testing Methodology",
+    "text": "Design and Testing Methodology\nI designed 8 modules in Verilog to implement my hardware on the FPGA, where my top module interfaces with the modules that divide the clock signal into lower frequencies as need, module to have counters keeping track of what keys are pressed, and fsm module that determine which key press to assert and synchronize it to the display, and module to drive the segment enablers and digits.\nMy specific design approach was to power the 4 rows of the keypad one by one on a divide by 4 counter, and then read all the four corresponding column inputs while powering the respective rows, and check if the switch is pressed by looking for a high and increment a counter. My logic for the debouncing of switch press, to detect it accurately was that, if my sampling is fast enough (24Mhz, lower should also work), and the sampling period appropriately small enough chosen (50ms/20Hz), to reset the counters, I can find out which key was pressed, based on the counter with highest value, that would be the actual key pressed, as if any key is pressed later, it would have a lower counter value for being detected as on. The highest counter value is then provided to the keypress detection fsm which when the highest counter is above a certain threshold, it registers it as a valid input, and makes it a locked counter, and outputs a key_pressed pulse, and the key id and gives it to the display moudle. This helps both debounce and synchronize the inputs into our system before they reach the segments. The fsm stays in locked state, untill the locked key has counter value above threshold, and when it goes below threshold it registers it as switch release and thus goes back to idle state to detect new inputs. For the segments, I drive the multiplexer at 240Hz, to enable one segment on clock high and other on low, and then the key pressed pulse, and key_pressed signals from the fsm go to the segment display to update the digits each time a new key press is detected.\nI think my design was pretty simple to think about in terms of logical flow, and did not require a lot of states to be able to do debouncing, but while it was easier to think and execute, I think it was very hardware intensive given the redundancy in the approach and some hardware that could be simplified and avoided. Like I used 16 counters each for the corresponding switch, which given that I am sampling at really high frequency is a lots of samples within 50 ms, therefore two ways to mitigate this resource usage would be one, just keep track of the counter of the key that was first pressed, and also reducing the clock speed so that I do not have a lot of samples, and yet be able to register distinct inputs without significant latency. I think the basic tradeoff in my design was ease of conceptual design vs hardware resource usage, and in future working towards the other goal of hardware efficiency might be important thinking about while making my design. I do personally like the method I implemented as it is pretty elegant in terms of logical flow as I conceptualize it. This strategy that I adopted also removed the need of explicit synchronizers as the scanning duration from these counters itself allowed time for signals to stabilize and also have enough samples to not have to worry about initial possible metastable states, and as it goes through fsm it schronizes with the clock and goes as input correctly to the display module.\nMy calculations for resistor values used in the circuit to connect inputs, seven-segment, and transistors can be found as below.\n\n\n\n\nFig. 1: Calculations for resistor values"
+  },
+  {
+    "objectID": "labs/lab3/lab3.html#technical-documentation",
+    "href": "labs/lab3/lab3.html#technical-documentation",
+    "title": "Lab 3: Keypad Scanner",
+    "section": "Technical Documentation",
+    "text": "Technical Documentation\n\nBlock Diagram\n\n\n\nFig. 2: Block Diagram for top module “lab3_as”\n\n\n\n\nSchematic\n\n\n\nFig. 3: Schematic for Hardware Setup\n\n\n\n\nState Transition Diagram and Table\n\n\n\nFigure. 4aState Transition Diagram for the power_counter fsm\n\n\n\n\n\nFigure. 4b State Transition Diagram for the read_keys fsm\n\n\n\n\n\nFigure. 4c State Transition Diagram for the keypress detection fsm\n\n\n\n\n\nFigure. 5a State Transition Table for the power_counter fsm\n\n\n\n\n\nFigure. 5b State Transition Table for the read_keys fsm\n\n\n\n\n\nFigure. 5c State Transition Table for the keypress detection fsm\n\n\n\n\nHDL Code\nCan be found on github repository"
+  },
+  {
+    "objectID": "labs/lab3/lab3.html#results-and-discussion",
+    "href": "labs/lab3/lab3.html#results-and-discussion",
+    "title": "Lab 3: Keypad Scanner",
+    "section": "Results and Discussion",
+    "text": "Results and Discussion\n\n\n\nFig. 6: Hardware Setup working\n\n\n\nTestbench Code\n\n\n\n\n\n\n\n\n\n\nTestbench Simulation Results\n\n\n\nFig. 7: Waveforms for top module lab3_as\n\n\n\n\n\nFig. 8: Waveforms for module clock_divider\n\n\n\n\n\nFig. 9: Waveforms for module power_counter\n\n\n\n\n\nFig. 10: Waveforms for module scan_counter\n\n\n\n\n\nFig. 11: Waveforms for module read_keys\n\n\n\n\n\nFig. 12: Waveforms for module keypress_detection_fsm\n\n\n\n\n\nFig. 13: Waveforms for module seg_enabler\n\n\n\n\n\nFig. 14: Waveforms for module seg_display\n\n\n\n\n\nFig. 15: Testbench output for top module lab3_as\n\n\n\n\n\nFig. 16: Testbench output for module clock_divider\n\n\n\n\n\nFig. 17: Testbench output for module power_counter\n\n\n\n\n\nFig. 18: Testbench output for module scan_counter\n\n\n\n\n\nFig. 19: Testbench output for module read_keys\n\n\n\n\n\nFig. 20: Testbench output for module keypress_detection_fsm\n\n\n\n\n\nFig. 21: Testbench output for module seg_enabler\n\n\n\n\n\nFig. 22: Testbench output for module seg_display"
+  },
+  {
+    "objectID": "labs/lab3/lab3.html#conclusion",
+    "href": "labs/lab3/lab3.html#conclusion",
+    "title": "Lab 3: Keypad Scanner",
+    "section": "Conclusion",
+    "text": "Conclusion\nI was able to succesfully achieve all the goals for this lab to read all the different key inputs from the 4*4 keypad, with debouncing so that it never double registers a key press, and also doesn’t register multiple keypresses, untill the initially clicked keys are released. I think it was very intresting to think about the debouncing logic and implementing in the hardware, especially how in some places different aspects like paralllelizing the logic can be critical to not violate setup time constrains in case of complexx logic, and other possible synchronization errors that can happen with asynchronous input to the system. I was very happy to be able to make my initial design work in the first attempt itself except some fine tuning for time, and in further labs I would like to think more about making my logic more efficient as well. I spent about 25 hours on this lab."
+  },
+  {
+    "objectID": "labs/lab3/lab3.html#ai-prototype",
+    "href": "labs/lab3/lab3.html#ai-prototype",
+    "title": "Lab 3: Keypad Scanner",
+    "section": "AI Prototype",
+    "text": "AI Prototype\nUpon entering the given prompt the initial AI generated code that syntehsized on first go itself, for both the prompts, this shows the versatality of these tools to not only geenrate fresh code, but also use our code, and adapt its logic to build upon it, which is very helpful in real world project development, where nothing is built from scratch but rather a progressive increment on existing work. It is pretty cool to see how easily can AI accelerate the workflow for hardware development related projects. I am attaching below RTL synthesis for the AI geenrated code. It also turns out the synthesis that AI generated was much more resource efficient and used much lesser LUTs onboard, thus it hints that AI could be a great tool to increase efficiency of designs. I also think that the AI is limited in terms of ability to get feedback from real-time deployment of design onto hardware and thus nudge it in terms of timing and other nuance which it might lack.\n\n\n\n\nFig. 23: RTL synthesis for AI generated Code"
+  },
+  {
     "objectID": "labs/lab2/lab2.html",
     "href": "labs/lab2/lab2.html",
     "title": "Lab 2: Multiplexed 7-Segment Display",
@@ -138,6 +152,97 @@
     "title": "Lab 2: Multiplexed 7-Segment Display",
     "section": "AI Prototype",
     "text": "AI Prototype\nUpon entering the given prompt the initial AI generated code that syntehsized on first go itself, for both the prompts, this shows the versatality of these tools to not only geenrate fresh code, but also use our code, and adapt its logic to build upon it, which is very helpful in real world project development, where nothing is built from scratch but rather a progressive increment on existing work. It is pretty cool to see how easily can AI accelerate the workflow for hardware development related projects. I am attaching below RTL synthesis for the AI geenrated code.\n\n\n\n\nFig. 14: RTL synthesis for AI generated Code"
+  },
+  {
+    "objectID": "labs/lab5/lab5.html",
+    "href": "labs/lab5/lab5.html",
+    "title": "Lab 5: Interrupts",
+    "section": "",
+    "text": "In this lab I try to design a system that can measure the speed of a motor using rotary encoder to trigger event interrupts on the mcu."
+  },
+  {
+    "objectID": "labs/lab5/lab5.html#introduction",
+    "href": "labs/lab5/lab5.html#introduction",
+    "title": "Lab 5: Interrupts",
+    "section": "",
+    "text": "In this lab I try to design a system that can measure the speed of a motor using rotary encoder to trigger event interrupts on the mcu."
+  },
+  {
+    "objectID": "labs/lab5/lab5.html#design-and-testing-methodology",
+    "href": "labs/lab5/lab5.html#design-and-testing-methodology",
+    "title": "Lab 5: Interrupts",
+    "section": "Design and Testing Methodology",
+    "text": "Design and Testing Methodology\nFor the design of this, I used examples interrupt tutorial done in class, to configure Interrupt, Timers, Flash, Clock and GPIO on the microcontroller, I used those libraries given to us to further develop my design. Once the basic setup worked with button interrupt and the LED, I wrote interrupt handlers for Encoder A and Encoder B to check for direction of the rotation, and also calculate the speed based on the number of pulses I measure every second.\nMy calculations for verifying the pulses measured and the revolutions per second output by the device.\n\n\n\nFig. 1: Calculations"
+  },
+  {
+    "objectID": "labs/lab5/lab5.html#technical-documentation",
+    "href": "labs/lab5/lab5.html#technical-documentation",
+    "title": "Lab 5: Interrupts",
+    "section": "Technical Documentation",
+    "text": "Technical Documentation\n\nFlowchart\n\n\n\nFig. 2: Flowchart for Rotary Encoder Inputs and main program\n\n\n\n\nSchematic\n\n\n\nFig. 3: Schematic for Hardware Setup\n\n\n\n\nC Code and Header Files\nCan be found on github repository"
+  },
+  {
+    "objectID": "labs/lab5/lab5.html#results-and-discussion",
+    "href": "labs/lab5/lab5.html#results-and-discussion",
+    "title": "Lab 5: Interrupts",
+    "section": "Results and Discussion",
+    "text": "Results and Discussion\nI was able to measure the speed of the rotoary encoder very accurately and able to display it on the debug terminal, I also verified that I was able to read all the edges from the encoders using oscilloscope traces and printing out my count values.\nHere, in the traces for polling we can see that with an empty while loop the polling frequency is around 20kHz, meanwhile out encoder signal at 10V (high speed) is about 1kHz, given we are samling much faster than 1kHz, we would be able to easily read all the encoder pulses, and determine th velocity, but we also see with a little more complex implementation of leaving our loop as is where it checks for the counter values, and also prints values, and other executions, the polling frequency drops down to around 500Hz, which is slower than our encoder signal and thus would lead to aliassing of our signal and reading incorrect velocity. Meanwhile, in case of our interrupts, we see they have a latency around 30 usecs, and a duration about around 90us, which implies they would not be able to detect a signal that triggers less than every 120 usecs, i.e. approximately 8kHz, implying that we should be fine using our interrupts for our signals which are at max around 1.5kHz, and interrupts can trigger again way faster, and thus should be able to detect every edge correctly, and give a accurate velocity reading. This is also confirmed with out accurate measurement of rev/sec using interrupts. While intterupts our great for this application, this comparison suggests that they might have limitations at very very high frequency sampling just like polling methods, furthermore, at such high frquency interrupts could also not only miss edges like polling but also disrupt communication protocols, etc. Therefore based on application this is an important design choice to consider.\n\n\n\n\nFig. 4: Hardware Setup working and example terminal output\n\n\n\nOscilloscope traces for Sampling Frequency Verification\n\n\n\nFig. 5: Polling with empty loop, just GPIO toggle\n\n\n\n\n\nFig. 6: Polling with usual loop, without delay\n\n\n\n\n\nFig. 7: Latency of Interrupt signal\n\n\n\n\n\nFig. 8: Duration of Completing the Interrupt handling"
+  },
+  {
+    "objectID": "labs/lab5/lab5.html#conclusion",
+    "href": "labs/lab5/lab5.html#conclusion",
+    "title": "Lab 5: Interrupts",
+    "section": "Conclusion",
+    "text": "Conclusion\nI was able to succesfully achieve all the goals for this lab to measure all of the desired speeds of motor using rotary encoder and display it, and verified it to be correct, and compared it to polling as well. I spent about 10 hours on this lab. It was a good experience using the existing headers and libraries for this lab, and then just implementing my design, as the main focus of this lab. Also being able to comapre different approaches like polling vs intterrupts was helpful to learn benefits and limitations for these different approaches."
+  },
+  {
+    "objectID": "labs/lab5/lab5.html#ai-prototype",
+    "href": "labs/lab5/lab5.html#ai-prototype",
+    "title": "Lab 5: Interrupts",
+    "section": "AI Prototype",
+    "text": "AI Prototype\nUpon entering the given prompt the initial AI generated a response, which used pins that were not 5V tolerant, and also was using timers in encoder mode to get the design to work, but this had limitations especially with which pins can be used, then I used it to give it feedback about the constrainsts and also details about pulses per revolution based on our encoder, and then it was able to incorporate it to its design, and choose appropriate pins, which would work. I think it shows that while AI is a good tool, you need to have the knowledge of your system and design to use it to its fullest capabilities."
+  },
+  {
+    "objectID": "labs.html#lab-2-multiplexed-7-segment-display",
+    "href": "labs.html#lab-2-multiplexed-7-segment-display",
+    "title": "E155 Lab Reports",
+    "section": "Lab 2: Multiplexed 7-Segment Display",
+    "text": "Lab 2: Multiplexed 7-Segment Display"
+  },
+  {
+    "objectID": "labs.html#lab-3-keypad-scanner",
+    "href": "labs.html#lab-3-keypad-scanner",
+    "title": "E155 Lab Reports",
+    "section": "Lab 3: Keypad Scanner",
+    "text": "Lab 3: Keypad Scanner"
+  },
+  {
+    "objectID": "labs.html#lab-4-digital-audio",
+    "href": "labs.html#lab-4-digital-audio",
+    "title": "E155 Lab Reports",
+    "section": "Lab 4: Digital Audio",
+    "text": "Lab 4: Digital Audio"
+  },
+  {
+    "objectID": "labs.html#lab-5-interrupts",
+    "href": "labs.html#lab-5-interrupts",
+    "title": "E155 Lab Reports",
+    "section": "Lab 5: Interrupts",
+    "text": "Lab 5: Interrupts"
+  },
+  {
+    "objectID": "labs.html#lab-6-the-internet-of-things-and-serial-peripheral-interface",
+    "href": "labs.html#lab-6-the-internet-of-things-and-serial-peripheral-interface",
+    "title": "E155 Lab Reports",
+    "section": "Lab 6: The Internet of Things and Serial Peripheral Interface",
+    "text": "Lab 6: The Internet of Things and Serial Peripheral Interface"
+  },
+  {
+    "objectID": "blog.html",
+    "href": "blog.html",
+    "title": "E155 Blog",
+    "section": "",
+    "text": "Initial Reflections\n\n\nHere I document my first, thoughts, goals, and some initial reflections about E155 course I am taking this semester\n\n\n\n\n\nAug 29, 2025\n\n\nAabhas Senapati\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "labs/lab1/lab1.html",
@@ -238,115 +343,10 @@
     "text": "AI Prototype\nUpon entering the given prompt the initial AI generated a response a rough webpage, but upon specifying more details about how it should be it made it a lot better interface, that could be tested, and it worked, although it used some emojis which lead to wierd characters showing up. For the SPI code, while overall it geenrated pretty decent code, it missed on some specifics which made the code not work, also did not consider hardware pin availability and stuff into consideration, and that UART is also using those pins, which made code not to work."
   },
   {
-    "objectID": "labs/lab5/lab5.html",
-    "href": "labs/lab5/lab5.html",
-    "title": "Lab 5: Interrupts",
-    "section": "",
-    "text": "In this lab I try to design a system that can measure the speed of a motor using rotary encoder to trigger event interrupts on the mcu."
-  },
-  {
-    "objectID": "labs/lab5/lab5.html#introduction",
-    "href": "labs/lab5/lab5.html#introduction",
-    "title": "Lab 5: Interrupts",
-    "section": "",
-    "text": "In this lab I try to design a system that can measure the speed of a motor using rotary encoder to trigger event interrupts on the mcu."
-  },
-  {
-    "objectID": "labs/lab5/lab5.html#design-and-testing-methodology",
-    "href": "labs/lab5/lab5.html#design-and-testing-methodology",
-    "title": "Lab 5: Interrupts",
-    "section": "Design and Testing Methodology",
-    "text": "Design and Testing Methodology\nFor the design of this, I used examples interrupt tutorial done in class, to configure Interrupt, Timers, Flash, Clock and GPIO on the microcontroller, I used those libraries given to us to further develop my design. Once the basic setup worked with button interrupt and the LED, I wrote interrupt handlers for Encoder A and Encoder B to check for direction of the rotation, and also calculate the speed based on the number of pulses I measure every second.\nMy calculations for verifying the pulses measured and the revolutions per second output by the device.\n\n\n\nFig. 1: Calculations"
-  },
-  {
-    "objectID": "labs/lab5/lab5.html#technical-documentation",
-    "href": "labs/lab5/lab5.html#technical-documentation",
-    "title": "Lab 5: Interrupts",
-    "section": "Technical Documentation",
-    "text": "Technical Documentation\n\nFlowchart\n\n\n\nFig. 2: Flowchart for Rotary Encoder Inputs and main program\n\n\n\n\nSchematic\n\n\n\nFig. 3: Schematic for Hardware Setup\n\n\n\n\nC Code and Header Files\nCan be found on github repository"
-  },
-  {
-    "objectID": "labs/lab5/lab5.html#results-and-discussion",
-    "href": "labs/lab5/lab5.html#results-and-discussion",
-    "title": "Lab 5: Interrupts",
-    "section": "Results and Discussion",
-    "text": "Results and Discussion\nI was able to measure the speed of the rotoary encoder very accurately and able to display it on the debug terminal, I also verified that I was able to read all the edges from the encoders using oscilloscope traces and printing out my count values.\nHere, in the traces for polling we can see that with an empty while loop the polling frequency is around 20kHz, meanwhile out encoder signal at 10V (high speed) is about 1kHz, given we are samling much faster than 1kHz, we would be able to easily read all the encoder pulses, and determine th velocity, but we also see with a little more complex implementation of leaving our loop as is where it checks for the counter values, and also prints values, and other executions, the polling frequency drops down to around 500Hz, which is slower than our encoder signal and thus would lead to aliassing of our signal and reading incorrect velocity. Meanwhile, in case of our interrupts, we see they have a latency around 30 usecs, and a duration about around 90us, which implies they would not be able to detect a signal that triggers less than every 120 usecs, i.e. approximately 8kHz, implying that we should be fine using our interrupts for our signals which are at max around 1.5kHz, and interrupts can trigger again way faster, and thus should be able to detect every edge correctly, and give a accurate velocity reading. This is also confirmed with out accurate measurement of rev/sec using interrupts. While intterupts our great for this application, this comparison suggests that they might have limitations at very very high frequency sampling just like polling methods, furthermore, at such high frquency interrupts could also not only miss edges like polling but also disrupt communication protocols, etc. Therefore based on application this is an important design choice to consider.\n\n\n\n\nFig. 4: Hardware Setup working and example terminal output\n\n\n\nOscilloscope traces for Sampling Frequency Verification\n\n\n\nFig. 5: Polling with empty loop, just GPIO toggle\n\n\n\n\n\nFig. 6: Polling with usual loop, without delay\n\n\n\n\n\nFig. 7: Latency of Interrupt signal\n\n\n\n\n\nFig. 8: Duration of Completing the Interrupt handling"
-  },
-  {
-    "objectID": "labs/lab5/lab5.html#conclusion",
-    "href": "labs/lab5/lab5.html#conclusion",
-    "title": "Lab 5: Interrupts",
-    "section": "Conclusion",
-    "text": "Conclusion\nI was able to succesfully achieve all the goals for this lab to measure all of the desired speeds of motor using rotary encoder and display it, and verified it to be correct, and compared it to polling as well. I spent about 10 hours on this lab. It was a good experience using the existing headers and libraries for this lab, and then just implementing my design, as the main focus of this lab. Also being able to comapre different approaches like polling vs intterrupts was helpful to learn benefits and limitations for these different approaches."
-  },
-  {
-    "objectID": "labs/lab5/lab5.html#ai-prototype",
-    "href": "labs/lab5/lab5.html#ai-prototype",
-    "title": "Lab 5: Interrupts",
-    "section": "AI Prototype",
-    "text": "AI Prototype\nUpon entering the given prompt the initial AI generated a response, which used pins that were not 5V tolerant, and also was using timers in encoder mode to get the design to work, but this had limitations especially with which pins can be used, then I used it to give it feedback about the constrainsts and also details about pulses per revolution based on our encoder, and then it was able to incorporate it to its design, and choose appropriate pins, which would work. I think it shows that while AI is a good tool, you need to have the knowledge of your system and design to use it to its fullest capabilities."
-  },
-  {
-    "objectID": "labs/lab3/lab3.html",
-    "href": "labs/lab3/lab3.html",
-    "title": "Lab 3: Keypad Scanner",
-    "section": "",
-    "text": "I this lab I try to design a system that can read inputs from a 4*4 keypad through debouncing the inputs, and display the entered digits with time multiplexing on a dual seven segment display displaying inputs."
-  },
-  {
-    "objectID": "labs/lab3/lab3.html#introduction",
-    "href": "labs/lab3/lab3.html#introduction",
-    "title": "Lab 3: Keypad Scanner",
-    "section": "",
-    "text": "I this lab I try to design a system that can read inputs from a 4*4 keypad through debouncing the inputs, and display the entered digits with time multiplexing on a dual seven segment display displaying inputs."
-  },
-  {
-    "objectID": "labs/lab3/lab3.html#design-and-testing-methodology",
-    "href": "labs/lab3/lab3.html#design-and-testing-methodology",
-    "title": "Lab 3: Keypad Scanner",
-    "section": "Design and Testing Methodology",
-    "text": "Design and Testing Methodology\nI designed 8 modules in Verilog to implement my hardware on the FPGA, where my top module interfaces with the modules that divide the clock signal into lower frequencies as need, module to have counters keeping track of what keys are pressed, and fsm module that determine which key press to assert and synchronize it to the display, and module to drive the segment enablers and digits.\nMy specific design approach was to power the 4 rows of the keypad one by one on a divide by 4 counter, and then read all the four corresponding column inputs while powering the respective rows, and check if the switch is pressed by looking for a high and increment a counter. My logic for the debouncing of switch press, to detect it accurately was that, if my sampling is fast enough (24Mhz, lower should also work), and the sampling period appropriately small enough chosen (50ms/20Hz), to reset the counters, I can find out which key was pressed, based on the counter with highest value, that would be the actual key pressed, as if any key is pressed later, it would have a lower counter value for being detected as on. The highest counter value is then provided to the keypress detection fsm which when the highest counter is above a certain threshold, it registers it as a valid input, and makes it a locked counter, and outputs a key_pressed pulse, and the key id and gives it to the display moudle. This helps both debounce and synchronize the inputs into our system before they reach the segments. The fsm stays in locked state, untill the locked key has counter value above threshold, and when it goes below threshold it registers it as switch release and thus goes back to idle state to detect new inputs. For the segments, I drive the multiplexer at 240Hz, to enable one segment on clock high and other on low, and then the key pressed pulse, and key_pressed signals from the fsm go to the segment display to update the digits each time a new key press is detected.\nI think my design was pretty simple to think about in terms of logical flow, and did not require a lot of states to be able to do debouncing, but while it was easier to think and execute, I think it was very hardware intensive given the redundancy in the approach and some hardware that could be simplified and avoided. Like I used 16 counters each for the corresponding switch, which given that I am sampling at really high frequency is a lots of samples within 50 ms, therefore two ways to mitigate this resource usage would be one, just keep track of the counter of the key that was first pressed, and also reducing the clock speed so that I do not have a lot of samples, and yet be able to register distinct inputs without significant latency. I think the basic tradeoff in my design was ease of conceptual design vs hardware resource usage, and in future working towards the other goal of hardware efficiency might be important thinking about while making my design. I do personally like the method I implemented as it is pretty elegant in terms of logical flow as I conceptualize it. This strategy that I adopted also removed the need of explicit synchronizers as the scanning duration from these counters itself allowed time for signals to stabilize and also have enough samples to not have to worry about initial possible metastable states, and as it goes through fsm it schronizes with the clock and goes as input correctly to the display module.\nMy calculations for resistor values used in the circuit to connect inputs, seven-segment, and transistors can be found as below.\n\n\n\n\nFig. 1: Calculations for resistor values"
-  },
-  {
-    "objectID": "labs/lab3/lab3.html#technical-documentation",
-    "href": "labs/lab3/lab3.html#technical-documentation",
-    "title": "Lab 3: Keypad Scanner",
-    "section": "Technical Documentation",
-    "text": "Technical Documentation\n\nBlock Diagram\n\n\n\nFig. 2: Block Diagram for top module “lab3_as”\n\n\n\n\nSchematic\n\n\n\nFig. 3: Schematic for Hardware Setup\n\n\n\n\nState Transition Diagram and Table\n\n\n\nFigure. 4aState Transition Diagram for the power_counter fsm\n\n\n\n\n\nFigure. 4b State Transition Diagram for the read_keys fsm\n\n\n\n\n\nFigure. 4c State Transition Diagram for the keypress detection fsm\n\n\n\n\n\nFigure. 5a State Transition Table for the power_counter fsm\n\n\n\n\n\nFigure. 5b State Transition Table for the read_keys fsm\n\n\n\n\n\nFigure. 5c State Transition Table for the keypress detection fsm\n\n\n\n\nHDL Code\nCan be found on github repository"
-  },
-  {
-    "objectID": "labs/lab3/lab3.html#results-and-discussion",
-    "href": "labs/lab3/lab3.html#results-and-discussion",
-    "title": "Lab 3: Keypad Scanner",
-    "section": "Results and Discussion",
-    "text": "Results and Discussion\n\n\n\nFig. 6: Hardware Setup working\n\n\n\nTestbench Code\n\n\n\n\n\n\n\n\n\n\nTestbench Simulation Results\n\n\n\nFig. 7: Waveforms for top module lab3_as\n\n\n\n\n\nFig. 8: Waveforms for module clock_divider\n\n\n\n\n\nFig. 9: Waveforms for module power_counter\n\n\n\n\n\nFig. 10: Waveforms for module scan_counter\n\n\n\n\n\nFig. 11: Waveforms for module read_keys\n\n\n\n\n\nFig. 12: Waveforms for module keypress_detection_fsm\n\n\n\n\n\nFig. 13: Waveforms for module seg_enabler\n\n\n\n\n\nFig. 14: Waveforms for module seg_display\n\n\n\n\n\nFig. 15: Testbench output for top module lab3_as\n\n\n\n\n\nFig. 16: Testbench output for module clock_divider\n\n\n\n\n\nFig. 17: Testbench output for module power_counter\n\n\n\n\n\nFig. 18: Testbench output for module scan_counter\n\n\n\n\n\nFig. 19: Testbench output for module read_keys\n\n\n\n\n\nFig. 20: Testbench output for module keypress_detection_fsm\n\n\n\n\n\nFig. 21: Testbench output for module seg_enabler\n\n\n\n\n\nFig. 22: Testbench output for module seg_display"
-  },
-  {
-    "objectID": "labs/lab3/lab3.html#conclusion",
-    "href": "labs/lab3/lab3.html#conclusion",
-    "title": "Lab 3: Keypad Scanner",
-    "section": "Conclusion",
-    "text": "Conclusion\nI was able to succesfully achieve all the goals for this lab to read all the different key inputs from the 4*4 keypad, with debouncing so that it never double registers a key press, and also doesn’t register multiple keypresses, untill the initially clicked keys are released. I think it was very intresting to think about the debouncing logic and implementing in the hardware, especially how in some places different aspects like paralllelizing the logic can be critical to not violate setup time constrains in case of complexx logic, and other possible synchronization errors that can happen with asynchronous input to the system. I was very happy to be able to make my initial design work in the first attempt itself except some fine tuning for time, and in further labs I would like to think more about making my logic more efficient as well. I spent about 25 hours on this lab."
-  },
-  {
-    "objectID": "labs/lab3/lab3.html#ai-prototype",
-    "href": "labs/lab3/lab3.html#ai-prototype",
-    "title": "Lab 3: Keypad Scanner",
-    "section": "AI Prototype",
-    "text": "AI Prototype\nUpon entering the given prompt the initial AI generated code that syntehsized on first go itself, for both the prompts, this shows the versatality of these tools to not only geenrate fresh code, but also use our code, and adapt its logic to build upon it, which is very helpful in real world project development, where nothing is built from scratch but rather a progressive increment on existing work. It is pretty cool to see how easily can AI accelerate the workflow for hardware development related projects. I am attaching below RTL synthesis for the AI geenrated code. It also turns out the synthesis that AI generated was much more resource efficient and used much lesser LUTs onboard, thus it hints that AI could be a great tool to increase efficiency of designs. I also think that the AI is limited in terms of ability to get feedback from real-time deployment of design onto hardware and thus nudge it in terms of timing and other nuance which it might lack.\n\n\n\n\nFig. 23: RTL synthesis for AI generated Code"
-  },
-  {
-    "objectID": "posts/initial-reflections.html",
-    "href": "posts/initial-reflections.html",
-    "title": "Initial Reflections",
-    "section": "",
-    "text": "MicroPs is a class that I had been looking forward to since almost a year ago when I took E85, especially because I have been very passionate about building hardware and electornics projects with IoT. While I have worked with embedded systems before, I don’t think I before coming to Mudd, I got the actual understanding of how the libraries or even the actual microprocessors worked, I just knew how to use them to do what I need to do, without acutally understanding their actual mechanism. I feel like one of my goals from this course, is to be able to get that in-depth understanding of the working of microcontroller, especially after having taken E85, and also build fun projects, that involves application of my skills. I am looking forward to also take-up a project that will involve my understanding of microprocessors, and apply it to do a project which is intersectional, and can be possibly used in ecological sensing. I am also not taking a lot of classes this semester, so that I can focus on quality over quantity, and get good grasp over what I learn and also enjoy this process. Looking forward to what this course and semester entails."
-  },
-  {
     "objectID": "index.html",
     "href": "index.html",
     "title": "Aabhas Senapati",
     "section": "",
-    "text": "Aabhas is a Junior at Harvey Mudd College, studying Electrical Engineering and Biology."
+    "text": "Aabhas is a Senior at Harvey Mudd College, studying Electrical Engineering and Biology."
   }
 ]
